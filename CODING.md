@@ -1,0 +1,22 @@
+# Coding Guide — ShopEasy Backend
+
+- `backend/.env`: Stores `DATABASE_URL` and `SECRET_KEY` (never committed or hardcoded).
+- `backend/.python-version`: Pins Python `3.11.9`.
+- `backend/requirements.txt`: Lists all Python dependencies (`fastapi`, `uvicorn[standard]`, `sqlalchemy`, `psycopg[binary]`, `pydantic`, `email-validator`, `python-dotenv`, `python-multipart`, `pyjwt`, `bcrypt`).
+- `backend/database.py`: Loads `backend/.env`, configures the Neon PostgreSQL SQLAlchemy engine, and provides `get_db()`.
+- `backend/models.py`: Defines SQLAlchemy ORM tables (`users`, `products`, `cart`, `cart_items`, `orders`, `order_items`, `returns`).
+- `backend/schemas.py`: Defines Pydantic request and response models for validation and serialization.
+- `backend/auth.py`: Handles bcrypt password hashing, JWT creation/verification, `HTTPBearer` token auth for `/docs`, and `get_current_user` / `get_current_admin` dependencies.
+- `backend/main.py`: Initializes the FastAPI app, creates tables and seeds sample products + demo accounts on startup, and exposes API routes.
+- `backend/ai_agent/llm.py`: Loads `GROQ_API_KEY` and `GROQ_MODEL` from `backend/.env` and configures `ChatGroq`.
+- `backend/ai_agent/observability.py`: Configures Langfuse v3+ connection checks, `@observe` tracing, `CallbackHandler`, `answer_found` scoring, and safe flushing.
+- `backend/ai_agent/state.py`: Defines the shared `AgentState` dictionary (`TypedDict`) passed between agents.
+- `backend/ai_agent/orchestrator.py`, `product_agent.py`, `cart_agent.py`, `order_agent.py`: Placeholder files for the 4 shop agents.
+- `backend/test_groq.py`: Temporary script to test the Groq LLM connection.
+- `backend/rag/create_manuals.py`: Generates 4 synthetic product manual PDFs in `frontend/public/manuals/` using `reportlab`.
+- `backend/rag/build_knowledge_base.py`: Extracts, cleans, chunks, and stores the PDF manuals in Chroma DB (`backend/rag/chroma_db`).
+- `backend/rag/manual_agent.py`: Implements the Agentic RAG LangGraph flow over `product_manuals` in Chroma DB.
+- `backend/try_flow.py`: Temporary CLI script to test the manual RAG flow step by step.
+- `backend/Dockerfile`, `backend/.dockerignore`: Builds and runs the FastAPI backend on port 8000 without copying secrets.
+- `frontend/Dockerfile`, `frontend/nginx.conf`, `frontend/.dockerignore`: Builds the React app and serves it with nginx on port 80.
+- `docker-compose.yml`: Runs `backend` (port 8000) and `frontend` (port 5173) together with mounted Chroma DB and manuals.
